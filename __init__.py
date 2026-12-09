@@ -1,5 +1,5 @@
-"""Classical SIR least-squares baseline."""
+"""Classical least-squares baseline for EpiLab."""
 
-from .sir_fitting import SIRFitter
+from .fitter import SIRFitter
 
 __all__ = ["SIRFitter"]

@@ -1,0 +1,195 @@
+{
+  "settings": {
+    "simulation": {
+      "population": 100000,
+      "initial_infected": 10,
+      "initial_recovered": 0,
+      "gamma": 0.1,
+      "days": 21,
+      "reporting_probability": 0.7
+    },
+    "beta_bounds": [
+      0.08,
+      0.45
+    ],
+    "grid_size": 3701,
+    "reduced_reporting": 0.5,
+    "low_case_threshold": 20,
+    "outbreaks": 5000,
+    "split_fractions": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "hidden_size": 32,
+    "training": {
+      "epochs": 300,
+      "batch_size": 64,
+      "learning_rate": 0.001,
+      "patience": 30
+    },
+    "python": "3.14.7",
+    "numpy": "2.5.3"
+  },
+  "runs": [
+    {
+      "seed": 3346,
+      "split_sizes": [
+        3500,
+        750,
+        750
+      ],
+      "best_epoch": 113,
+      "conditions": {
+        "standard": {
+          "n": 750,
+          "low_case_n": 84,
+          "baseline": {
+            "mae": 0.018236728030117746,
+            "rmse": 0.023212700568416296,
+            "ms_per_outbreak": 0.13682946667540818,
+            "low_case_mae": 0.021199484248813655,
+            "other_mae": 0.017863047065597538
+          },
+          "network": {
+            "mae": 0.014334845618004499,
+            "rmse": 0.01918822954042589,
+            "ms_per_outbreak": 0.0008306666665400068,
+            "low_case_mae": 0.019425415172907495,
+            "other_mae": 0.013692791800268986
+          },
+          "network_mae_improvement_percent": 21.395737248860282
+        },
+        "reduced_reporting": {
+          "n": 750,
+          "low_case_n": 110,
+          "baseline": {
+            "mae": 0.023740798971269655,
+            "rmse": 0.030331713882260806,
+            "ms_per_outbreak": 0.09553226666887188,
+            "low_case_mae": 0.024996110170399044,
+            "other_mae": 0.02352504235891929
+          },
+          "network": {
+            "mae": 0.015473972980136575,
+            "rmse": 0.020756032229601235,
+            "ms_per_outbreak": 0.00058293333535807,
+            "low_case_mae": 0.017937912233373828,
+            "other_mae": 0.015050483420986424
+          },
+          "network_mae_improvement_percent": 34.82117851693755
+        }
+      }
+    },
+    {
+      "seed": 3347,
+      "split_sizes": [
+        3500,
+        750,
+        750
+      ],
+      "best_epoch": 134,
+      "conditions": {
+        "standard": {
+          "n": 750,
+          "low_case_n": 66,
+          "baseline": {
+            "mae": 0.01888153096602529,
+            "rmse": 0.0252831240577063,
+            "ms_per_outbreak": 0.12650528889045948,
+            "low_case_mae": 0.02188236511859697,
+            "other_mae": 0.018591976793408724
+          },
+          "network": {
+            "mae": 0.014601452267089369,
+            "rmse": 0.020436638229658643,
+            "ms_per_outbreak": 0.0005278666762428151,
+            "low_case_mae": 0.018425939925628042,
+            "other_mae": 0.014232422756177743
+          },
+          "network_mae_improvement_percent": 22.668070225011594
+        },
+        "reduced_reporting": {
+          "n": 750,
+          "low_case_n": 102,
+          "baseline": {
+            "mae": 0.02577814385988366,
+            "rmse": 0.0334625744042578,
+            "ms_per_outbreak": 0.11369502222320686,
+            "low_case_mae": 0.027755593362984117,
+            "other_mae": 0.025466878660321553
+          },
+          "network": {
+            "mae": 0.01733166519125095,
+            "rmse": 0.023841102183790805,
+            "ms_per_outbreak": 0.0007421777764749196,
+            "low_case_mae": 0.02171709482625935,
+            "other_mae": 0.016641366082036667
+          },
+          "network_mae_improvement_percent": 32.76604675085723
+        }
+      }
+    },
+    {
+      "seed": 3348,
+      "split_sizes": [
+        3500,
+        750,
+        750
+      ],
+      "best_epoch": 117,
+      "conditions": {
+        "standard": {
+          "n": 750,
+          "low_case_n": 76,
+          "baseline": {
+            "mae": 0.016865660404437786,
+            "rmse": 0.022233868038514376,
+            "ms_per_outbreak": 0.10307231110831101,
+            "low_case_mae": 0.021762019739749495,
+            "other_mae": 0.016313548669298777
+          },
+          "network": {
+            "mae": 0.01413641272888772,
+            "rmse": 0.01860374862842299,
+            "ms_per_outbreak": 0.0005414666633846031,
+            "low_case_mae": 0.019760604606486078,
+            "other_mae": 0.013502230855449326
+          },
+          "network_mae_improvement_percent": 16.182275760941632
+        },
+        "reduced_reporting": {
+          "n": 750,
+          "low_case_n": 110,
+          "baseline": {
+            "mae": 0.02383664666761585,
+            "rmse": 0.03019917157317982,
+            "ms_per_outbreak": 0.09856737777590752,
+            "low_case_mae": 0.02854245650855907,
+            "other_mae": 0.02302783560120374
+          },
+          "network": {
+            "mae": 0.015612242882431583,
+            "rmse": 0.020779052929845335,
+            "ms_per_outbreak": 0.0005329777745323048,
+            "low_case_mae": 0.021029483175633662,
+            "other_mae": 0.014681154707037476
+          },
+          "network_mae_improvement_percent": 34.50319124106426
+        }
+      }
+    }
+  ],
+  "summary": {
+    "standard": {
+      "baseline_mae": 0.01799463980019361,
+      "network_mae": 0.01435757020466053,
+      "network_mae_improvement_percent": 20.211961094625227
+    },
+    "reduced_reporting": {
+      "baseline_mae": 0.024451863166256388,
+      "network_mae": 0.01613929368460637,
+      "network_mae_improvement_percent": 33.99564861430019
+    }
+  }
+}

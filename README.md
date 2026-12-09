@@ -1,71 +1,40 @@
-# Classical SIR baseline
+# Classical SIR fitting baseline
 
-**Coordinator: Kaining Zhang.** This directory estimates beta with classical
-least-squares fitting so the team can compare the neural network with a consistent
-reference method. The starter implementation works; your job is to review its
-assumptions, verify edge cases, and explain its performance. Everyone can contribute.
+This component implements the classical baseline assigned to Kaining Zhang and records the paired evaluation for the baseline milestone.
 
-## Files and interface
+## Method
 
-| File or interface | Purpose |
-| --- | --- |
-| `sir_fitting.py` | Fits one transmission rate for each outbreak using SciPy |
-| `__init__.py` | Exposes `SIRFitter` for other components |
-| `SIRFitter(config, beta_bounds)` | Sets known SIR assumptions and allowed beta range |
-| `fit_one(counts)` | Accepts 21 daily reports and returns one beta estimate |
-| `predict(X)` | Accepts shape `(n_outbreaks, 21)` and returns shape `(n_outbreaks,)` |
+For each outbreak, choose the beta that minimizes the sum of squared differences between the 21 observed daily reports and the simulator's deterministic expected daily reports. The search evaluates 3,701 equally spaced candidates from 0.08 to 0.45 per day, including both endpoints, with a step of 0.0001 per day. If candidates tie, the smaller beta wins. The fitter precomputes the candidate trajectories once and uses the same search for each outbreak. It takes only daily reported new infections as input.
 
-Inputs are **reported new infections per day**, not the number currently infected.
-Outputs are beta in units of per day. The baseline calls
-`simulator.sir.expected_reports` and minimizes the sum of squared differences
-between predicted reports and observed reports with bounded `minimize_scalar`.
-Both beta endpoints are checked explicitly. The predicted trajectory uses the same
-discrete daily hazards as the simulator, with expected flows substituted for random
-draws; this is a mean-field approximation.
+The trajectory assumes a population of 100,000, 10 initially infected, zero initially recovered, a recovery rate of 0.1 per day, and 70% reporting. It uses the simulator's mean-field recursion, which substitutes expected infection and recovery flows for stochastic draws. Individual outbreaks can deviate from this approximation. Sparse observations give little information about beta and can push estimates to the search boundary. The bounds use the known synthetic generation range.
 
-## What Kaining should do next
+`SIRFitter.fit_one(counts)` expects one vector of length `config.days`. `SIRFitter.predict(counts)` expects an array of shape `(n_outbreaks, config.days)` and returns estimates in input order. Both methods return beta in inverse days.
 
-- [ ] Review `sir_fitting.py` with Jaden and confirm infections, recoveries, and
-  reporting match the simulator's daily update rules.
-- [ ] Confirm population, gamma, initial compartments, reporting probability, and
-  beta bounds match the dataset metadata and agreed experiment settings.
-- [ ] Check noiseless trajectories at interior beta values and both bounds. Review
-  zero-report and low-case outbreaks, including solutions at a bound.
-- [ ] Explain which parameters the baseline knows and why only beta is fitted.
-  Use the known simulation range, never an outbreak's true beta, to set bounds.
-- [ ] Compare errors on the exact same held-out rows as Alan's neural network.
-  Freeze assumptions before final testing; use validation data for any tuning.
-- [ ] Review the 50% reporting sensitivity results and record that the current
-  baseline retains its original 70% reporting assumption in that experiment.
-- [ ] Give Nicolas a short methods paragraph, limitations, and representative
-  failure cases. Report results even when the baseline performs better.
+## Evaluation protocol
 
-## Inputs, outputs, and handoffs
+Generate 5,000 independent outbreaks per seed with the existing data component and use its fixed outbreak-level splits of 3,500 training, 750 validation, and 750 test rows. Train the existing 21/32/1 network with training-only preprocessing and validation-based early stopping. Both methods predict on the same 750 held-out rows in the same order. The baseline uses the shared simulation settings and fixed beta grid.
 
-Jaden's [simulator](../simulator/README.md) supplies `SIRConfig` and expected
-reported incidence. Hassan's [data component](../data/README.md) supplies counts,
-outbreak IDs, split labels, true beta labels for evaluation, and simulation metadata.
-The fitter itself uses counts and known settings; true beta is used only to score it.
+For the reporting sensitivity check, independently retain each held-out report with probability 0.50/0.70 using a separate seeded random stream. This yields a marginal reporting probability of 50% for the same outbreaks. Both methods retain their 70% calibration. Define a low-case outbreak as at most 20 reports over the 21 days, using counts from each condition. Report subgroup sample sizes because some outbreaks cross that threshold after thinning.
 
-The root runner calls `predict` and sends results to
-[evaluation](../evaluation/README.md) and [visualization](../visualization/README.md).
-It saves baseline estimates in `predictions.csv` and error/timing summaries in
-`metrics.json`. Coordinate interface changes with Alan before changing arguments,
-array shapes, or output units. Shared defaults live in
-[configs/default.json](../configs/default.json).
+The primary metric is beta MAE, with RMSE also recorded. Timing is the mean of three warmed batch predictions divided by the number of outbreaks. It excludes grid construction, training, and disk I/O and depends on the machine and batch size.
 
-## Run and check
+## Milestone results
 
-Keep the component directories beside one another and run commands from the
-**EpiLab workspace root**, after the setup in the [main README](../README.md).
+These runs used the documented starter settings and seeds 3346, 3347, and 3348. Each reporting condition includes 2,250 held-out predictions per method across the three seeds.
+
+| Reporting | Baseline MAE (per day) | Network MAE (per day) | Network MAE reduction | Low-case outbreaks |
+| --- | ---: | ---: | ---: | ---: |
+| 70% | 0.01799 | 0.01436 | 20.2% | 226 |
+| 50% with 70% calibration | 0.02445 | 0.01614 | 34.0% | 322 |
+
+The proposed 10% MAE goal was met in all three 70% runs. Both methods had higher overall MAE under reduced reporting, and both had higher MAE on low-case outbreaks than on other outbreaks in each seed and condition. At 70% reporting, mean warmed inference time across seeds was about 0.122 ms per outbreak for the baseline and 0.00063 ms per outbreak for the network. Full settings, per-seed errors, subgroup results, and timings are in [milestone_metrics.json](milestone_metrics.json).
+
+## Reproduce
+
+Place this package beside the simulator, data, and neural network components. The evaluation script accepts ordinary sibling repository names and extracted archives with the `-main` suffix. Run from the workspace root with Python and NumPy installed.
 
 ```powershell
-.\venv\Scripts\python.exe -m unittest discover -s tests -k baseline -v
-.\venv\Scripts\python.exe run_experiment.py --num-outbreaks 200 --epochs 20 --no-plots --output-dir artifacts/baseline_review
+py -B baseline/evaluate.py --seeds 3346 3347 3348 --output-dir baseline/milestone_results
 ```
 
-The first command checks recovery of deterministic beta values, including bounds.
-The small experiment checks integration; it is not the final performance study.
-Kaining's handoff should include reviewed assumptions, bound/edge-case evidence,
-and interpretation of shared test MAE and inference time. Final repeated-seed
-experiments follow the [project plan](../docs/PROJECT_PLAN.md).
+The run recorded here used Python 3.14.7 and NumPy 2.5.3. The output directory contains `metrics.json` and a compressed NumPy file for each seed with outbreak IDs, true beta, both conditions' counts, and corresponding predictions. Baseline checks recovered exact on-grid beta values from deterministic trajectories, checked zero-count and empty batches, rejected malformed inputs, and recovered an exact beta using a custom horizon and reporting assumption.
